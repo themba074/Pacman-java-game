@@ -11,7 +11,8 @@ final class InputController extends KeyAdapter {
         START,
         PAUSE,
         RESTART,
-        TOGGLE_MUTE
+        TOGGLE_MUTE,
+        TOGGLE_PACMAN_APPEARANCE
     }
 
     private final Consumer<Command> commandHandler;
@@ -37,6 +38,7 @@ final class InputController extends KeyAdapter {
         if (keyCode == KeyEvent.VK_P) return Command.PAUSE;
         if (keyCode == KeyEvent.VK_R) return Command.RESTART;
         if (keyCode == KeyEvent.VK_M) return Command.TOGGLE_MUTE;
+        if (keyCode == KeyEvent.VK_C) return Command.TOGGLE_PACMAN_APPEARANCE;
         return null;
     }
 }
