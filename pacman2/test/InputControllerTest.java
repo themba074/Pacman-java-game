@@ -23,6 +23,7 @@ class InputControllerTest {
         press(controller, source, KeyEvent.VK_R);
         press(controller, source, KeyEvent.VK_M);
         press(controller, source, KeyEvent.VK_C);
+        press(controller, source, KeyEvent.VK_G);
 
         assertEquals(List.of(
                 InputController.Command.MOVE_UP,
@@ -33,7 +34,8 @@ class InputControllerTest {
                 InputController.Command.PAUSE,
                 InputController.Command.RESTART,
                 InputController.Command.TOGGLE_MUTE,
-                InputController.Command.TOGGLE_PACMAN_APPEARANCE), commands);
+                InputController.Command.TOGGLE_PACMAN_APPEARANCE,
+                InputController.Command.TOGGLE_GHOST_APPEARANCE), commands);
     }
 
     @Test
