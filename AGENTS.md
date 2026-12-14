@@ -129,6 +129,9 @@ Implement the following features in order unless the user explicitly approves a 
     - Preserve gameplay while restructuring and avoid combining this with a new player-facing feature.
 15. **Automated tests — completed**
     - Add tests for collision detection, scoring, map loading, state transitions, and other non-visual rules.
+16. **Multiple stage layouts — completed**
+    - Add three connected maze designs that cycle as levels advance.
+    - Display the current stage and preserve existing progression rules.
 
 When one item is complete, mark it complete in this roadmap and in `README.md`, then propose the next incomplete item. Do not start the next item automatically.
 

@@ -12,7 +12,7 @@ class GameRendererTest {
 
         String status = new GameRenderer().buildStatus(session, 0, false);
 
-        assertEquals("Level 3  x2 Score: 450 High: 1200", status);
+        assertEquals("Level 3 Stage 3/3  x2 Score: 450 High: 1200", status);
     }
 
     @Test
@@ -21,6 +21,6 @@ class GameRendererTest {
 
         String status = new GameRenderer().buildStatus(session, 6001, true);
 
-        assertEquals("Level 1  x3 Score: 0 High: 0 Power: 7s Muted", status);
+        assertEquals("Level 1 Stage 1/3  x3 Score: 0 High: 0 Power: 7s Muted", status);
     }
 }

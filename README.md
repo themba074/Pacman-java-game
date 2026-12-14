@@ -32,6 +32,7 @@ The game is being improved incrementally. Each feature is proposed, reviewed, an
 - A persistent high score displayed in the HUD and retained between game sessions
 - Focused classes for session state, maze data, entities, input, and rendering
 - A headless JUnit test suite for core non-visual gameplay rules
+- Three distinct maze stages that cycle as levels advance
 
 ## Controls
 
@@ -73,9 +74,11 @@ A 100-point cherry appears below the ghost house after 70 pellets are collected.
 
 The game generates original synthetic sound effects at runtime for starting, pellets, power pellets, bonus items, eaten ghosts, lost lives, game over, and level completion. A generated background pattern loops only during active gameplay and stops on pause, ready, and game-over screens. Muting preserves the requested gameplay-music state so it resumes when unmuted. If no Java audio line is available, audio disables itself without interrupting gameplay.
 
-## Levels and difficulty
+## Levels, stages, and difficulty
 
-Clearing every regular and power pellet advances to the next level while preserving the current score and remaining lives. The HUD displays the level. Each new level shortens power mode and scatter mode by 500 milliseconds, down to a three-second minimum, and extends chase mode by one second, up to a 30-second maximum. Movement speed remains unchanged to preserve tile alignment. Pressing R starts a new run at Level 1.
+Clearing every regular and power pellet advances to the next level while preserving the current score and remaining lives. Three distinct maze stages rotate with level progression: Levels 1, 2, and 3 use Stages 1, 2, and 3, then Level 4 returns to Stage 1. The HUD displays both the current level and stage. Every stage includes four ghosts, four power pellets, tunnel wrapping, and enough pellets for both cherry bonuses.
+
+Each new level shortens power mode and scatter mode by 500 milliseconds, down to a three-second minimum, and extends chase mode by one second, up to a 30-second maximum. Movement speed remains unchanged to preserve tile alignment. Pressing R starts a new run at Level 1 and Stage 1.
 
 ## High score
 
@@ -164,8 +167,9 @@ Features will be proposed, approved, and implemented one at a time. The default 
 13. [x] High-score persistence
 14. [x] Code structure refactor
 15. [x] Automated tests
+16. [x] Multiple stage layouts
 
-All 15 roadmap features are complete.
+All 16 roadmap features are complete.
 
 ## Development workflow
 

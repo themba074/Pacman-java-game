@@ -144,7 +144,7 @@ public class PacMan extends JPanel implements ActionListener {
 
         for (int r = 0; r < rowCount; r++) {
             for (int c = 0; c < columnCount; c++) {
-                char tileMapChar = mazeMap.tileAt(r, c);
+                char tileMapChar = mazeMap.tileAt(session.level, r, c);
 
                 int x = c*tileSize;
                 int y = r*tileSize;

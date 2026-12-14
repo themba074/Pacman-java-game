@@ -5,6 +5,8 @@ import java.awt.Graphics;
 import java.util.Set;
 
 final class GameRenderer {
+    private final MazeMap mazeMap = new MazeMap();
+
     void draw(Graphics graphics, GameEntity pacman, Set<GameEntity> ghosts,
               Set<GameEntity> walls, Set<GameEntity> foods,
               Set<GameEntity> powerPellets, GameEntity bonusItem,
@@ -52,7 +54,9 @@ final class GameRenderer {
     }
 
     String buildStatus(GameSession session, int powerModeTimeRemaining, boolean muted) {
-        String status = "Level " + session.level + "  x" + session.lives +
+        String status = "Level " + session.level + " Stage " +
+                mazeMap.stageNumberForLevel(session.level) + "/" + mazeMap.stageCount() +
+                "  x" + session.lives +
                 " Score: " + session.score + " High: " + session.highScore;
         if (powerModeTimeRemaining > 0) {
             int secondsRemaining = (powerModeTimeRemaining + 999)/1000;
