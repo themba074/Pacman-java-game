@@ -50,6 +50,41 @@ class PacManTest {
     }
 
     @Test
+    void loadsTheStageMatchingTheCurrentLevel() {
+        assertFalse(hasWallAt(8, 1));
+
+        game.session.level = 2;
+        game.loadMap();
+        assertTrue(hasWallAt(8, 1));
+
+        game.session.level = 3;
+        game.loadMap();
+        assertTrue(hasWallAt(5, 1));
+
+        game.session.level = 4;
+        game.loadMap();
+        assertFalse(hasWallAt(8, 1));
+    }
+
+    @Test
+    void clearingTheBoardAdvancesToTheNextStageAndPreservesTheRun() {
+        game.session.score = 750;
+        game.session.lives = 2;
+        game.foods.clear();
+        game.powerPellets.clear();
+        game.ghosts.clear();
+
+        game.move();
+
+        assertEquals(2, game.session.level);
+        assertEquals(750, game.session.score);
+        assertEquals(2, game.session.lives);
+        assertTrue(hasWallAt(8, 1));
+        assertEquals(4, game.ghosts.size());
+        assertEquals(4, game.powerPellets.size());
+    }
+
+    @Test
     void detectsOverlapAndSeparation() {
         GameEntity first = new GameEntity(null, 0, 0, 32, 32);
         GameEntity overlapping = new GameEntity(null, 31, 0, 32, 32);
@@ -155,6 +190,11 @@ class PacManTest {
         Field field = PacMan.class.getDeclaredField(fieldName);
         field.setAccessible(true);
         return field.getInt(game);
+    }
+
+    private boolean hasWallAt(int column, int row) {
+        return game.walls.stream().anyMatch(wall ->
+                wall.x == column*MazeMap.TILE_SIZE && wall.y == row*MazeMap.TILE_SIZE);
     }
 
     private static final class MemoryHighScoreStore implements HighScoreStore {
