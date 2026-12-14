@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +65,22 @@ class PacManTest {
         game.session.level = 4;
         game.loadMap();
         assertFalse(hasWallAt(8, 1));
+    }
+
+    @Test
+    void appliesTheVisualThemeMatchingTheCurrentStage() {
+        assertEquals(StageTheme.forLevel(1).backgroundColor(), game.getBackground());
+        assertEquals(StageTheme.forLevel(1).wallColor().getRGB(), firstWallColor());
+
+        game.session.level = 2;
+        game.loadMap();
+        assertEquals(StageTheme.forLevel(2).backgroundColor(), game.getBackground());
+        assertEquals(StageTheme.forLevel(2).wallColor().getRGB(), firstWallColor());
+
+        game.session.level = 3;
+        game.loadMap();
+        assertEquals(StageTheme.forLevel(3).backgroundColor(), game.getBackground());
+        assertEquals(StageTheme.forLevel(3).wallColor().getRGB(), firstWallColor());
     }
 
     @Test
@@ -195,6 +212,20 @@ class PacManTest {
     private boolean hasWallAt(int column, int row) {
         return game.walls.stream().anyMatch(wall ->
                 wall.x == column*MazeMap.TILE_SIZE && wall.y == row*MazeMap.TILE_SIZE);
+    }
+
+    private int firstWallColor() {
+        GameEntity wall = game.walls.iterator().next();
+        BufferedImage wallImage = (BufferedImage) wall.image;
+        for (int y = 0; y < wallImage.getHeight(); y += 1) {
+            for (int x = 0; x < wallImage.getWidth(); x += 1) {
+                int pixel = wallImage.getRGB(x, y);
+                if (((pixel >>> 24) & 0xFF) > 0) {
+                    return pixel;
+                }
+            }
+        }
+        throw new AssertionError("themed wall image has no opaque pixels");
     }
 
     private static final class MemoryHighScoreStore implements HighScoreStore {
