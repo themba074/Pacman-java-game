@@ -28,6 +28,10 @@ public class PacMan extends JPanel implements ActionListener {
     private Image cherryImage;
     private Image cherry2Image;
 
+    private Image basePacmanUpImage;
+    private Image basePacmanDownImage;
+    private Image basePacmanLeftImage;
+    private Image basePacmanRightImage;
     private Image pacmanUpImage;
     private Image pacmanDownImage;
     private Image pacmanLeftImage;
@@ -75,19 +79,30 @@ public class PacMan extends JPanel implements ActionListener {
     private int secondBonusThreshold = 170;
     SoundManager soundManager;
     HighScoreStore highScoreStore;
+    PacManAppearanceStore pacManAppearanceStore;
+    PacManAppearance pacManAppearance;
     GameRenderer renderer;
 
     PacMan() {
-        this(new SoundManager(), new PreferencesHighScoreStore());
+        this(new SoundManager(), new PreferencesHighScoreStore(),
+                new PreferencesPacManAppearanceStore());
     }
 
     PacMan(SoundManager soundManager) {
-        this(soundManager, new PreferencesHighScoreStore());
+        this(soundManager, new PreferencesHighScoreStore(),
+                new PreferencesPacManAppearanceStore());
     }
 
     PacMan(SoundManager soundManager, HighScoreStore highScoreStore) {
+        this(soundManager, highScoreStore, new PreferencesPacManAppearanceStore());
+    }
+
+    PacMan(SoundManager soundManager, HighScoreStore highScoreStore,
+           PacManAppearanceStore pacManAppearanceStore) {
         this.soundManager = soundManager;
         this.highScoreStore = highScoreStore;
+        this.pacManAppearanceStore = pacManAppearanceStore;
+        pacManAppearance = loadPacManAppearance();
         session = new GameSession(loadHighScore());
         renderer = new GameRenderer();
         applyLevelDifficulty();
@@ -107,11 +122,11 @@ public class PacMan extends JPanel implements ActionListener {
         cherryImage = new ImageIcon(getClass().getResource("./cherry.png")).getImage();
         cherry2Image = new ImageIcon(getClass().getResource("./cherry2.png")).getImage();
 
-        pacmanUpImage = new ImageIcon(getClass().getResource("./pacmanUp.png")).getImage();
-        pacmanDownImage = new ImageIcon(getClass().getResource("./pacmanDown.png")).getImage();
-        pacmanLeftImage = new ImageIcon(getClass().getResource("./pacmanLeft.png")).getImage();
-        pacmanRightImage = new ImageIcon(getClass().getResource("./pacmanRight.png")).getImage();
-        pacmanClosedImage = createPacmanClosedImage();
+        basePacmanUpImage = new ImageIcon(getClass().getResource("./pacmanUp.png")).getImage();
+        basePacmanDownImage = new ImageIcon(getClass().getResource("./pacmanDown.png")).getImage();
+        basePacmanLeftImage = new ImageIcon(getClass().getResource("./pacmanLeft.png")).getImage();
+        basePacmanRightImage = new ImageIcon(getClass().getResource("./pacmanRight.png")).getImage();
+        applyPacManAppearance();
 
         loadMap();
         for (GameEntity ghost : ghosts) {
@@ -127,7 +142,7 @@ public class PacMan extends JPanel implements ActionListener {
     private Image createPacmanClosedImage() {
         BufferedImage image = new BufferedImage(tileSize, tileSize, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
-        graphics.setColor(Color.YELLOW);
+        graphics.setColor(pacManAppearance.bodyColor());
         graphics.fillOval(2, 2, tileSize - 4, tileSize - 4);
         graphics.dispose();
         return image;
@@ -331,6 +346,38 @@ public class PacMan extends JPanel implements ActionListener {
         }
         catch (RuntimeException exception) {
             return 0;
+        }
+    }
+
+    private PacManAppearance loadPacManAppearance() {
+        try {
+            PacManAppearance savedAppearance = pacManAppearanceStore.load();
+            return savedAppearance == null ? PacManAppearance.CLASSIC_YELLOW : savedAppearance;
+        }
+        catch (RuntimeException exception) {
+            return PacManAppearance.CLASSIC_YELLOW;
+        }
+    }
+
+    private void togglePacManAppearance() {
+        pacManAppearance = pacManAppearance.next();
+        try {
+            pacManAppearanceStore.save(pacManAppearance);
+        }
+        catch (RuntimeException exception) {
+            // Keep the selected appearance for this session if persistence fails.
+        }
+        applyPacManAppearance();
+    }
+
+    private void applyPacManAppearance() {
+        pacmanUpImage = pacManAppearance.recolor(basePacmanUpImage);
+        pacmanDownImage = pacManAppearance.recolor(basePacmanDownImage);
+        pacmanLeftImage = pacManAppearance.recolor(basePacmanLeftImage);
+        pacmanRightImage = pacManAppearance.recolor(basePacmanRightImage);
+        pacmanClosedImage = createPacmanClosedImage();
+        if (pacman != null) {
+            updatePacmanImage();
         }
     }
 
@@ -761,6 +808,11 @@ public class PacMan extends JPanel implements ActionListener {
     }
 
     private void handleInput(InputController.Command command) {
+        if (command == InputController.Command.TOGGLE_PACMAN_APPEARANCE) {
+            togglePacManAppearance();
+            return;
+        }
+
         if (command == InputController.Command.TOGGLE_MUTE) {
             soundManager.toggleMute();
             return;

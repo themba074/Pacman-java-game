@@ -34,6 +34,7 @@ The game is being improved incrementally. Each feature is proposed, reviewed, an
 - A headless JUnit test suite for core non-visual gameplay rules
 - Three distinct maze stages that cycle as levels advance
 - Automatic classic-blue, violet, and teal visual themes for Stages 1–3
+- Independently selectable Classic Yellow and Neon Cyan Pac-Man appearances
 
 ## Controls
 
@@ -50,6 +51,7 @@ Additional controls:
 - P: pause or resume active gameplay
 - R: reset the board, score, and lives, then return to the ready screen
 - M: mute or unmute all audio
+- C: switch Pac-Man between Classic Yellow and Neon Cyan
 
 Arrow-key input is captured as soon as the key is pressed. If a requested turn is blocked, Pac-Man keeps moving in the current direction and performs the turn automatically at the next valid opening.
 
@@ -66,6 +68,10 @@ Ghosts alternate between seven-second scatter periods and 20-second chase period
 ## Character animation
 
 Pac-Man alternates between the directional open-mouth sprite and a closed-mouth frame every 150 milliseconds while moving. The mouth stays open while stationary. During the final two seconds of power mode, frightened ghosts flash every 200 milliseconds as an expiry warning. Animation freezes while the game is paused and does not affect movement speed or collision state.
+
+## Character appearance
+
+Press C at any time to switch Pac-Man between Classic Yellow and Neon Cyan. The selected appearance applies immediately to every direction and animation frame and is saved in the current user's Java preferences for the next session. This selection affects only Pac-Man; ghost appearance is controlled separately by a later feature.
 
 ## Bonus items
 
@@ -111,6 +117,8 @@ pacman2/
 |   |-- InputController.java # Keyboard-to-command mapping
 |   |-- MazeMap.java    # Maze layout and board dimensions
 |   |-- StageTheme.java # Stage wall and background palettes
+|   |-- PacManAppearance.java # Pac-Man visual styles and recoloring
+|   |-- PacManAppearanceStore.java # Saved Pac-Man appearance
 |   |-- HighScoreStore.java # Local high-score persistence
 |   |-- SoundManager.java # Runtime-generated effects, music, and mute state
 |   `-- *.png           # Character, wall, and item artwork
@@ -175,8 +183,10 @@ Features will be proposed, approved, and implemented one at a time. The default 
 15. [x] Automated tests
 16. [x] Multiple stage layouts
 17. [x] Stage visual themes
+18. [x] Pac-Man appearance selector
+19. Ghost appearance selector
 
-Features 1 through 17 are complete. Separate Pac-Man and ghost appearance selectors are planned next.
+Features 1 through 18 are complete. The separate ghost appearance selector is planned next.
 
 ## Development workflow
 

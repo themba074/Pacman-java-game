@@ -5,22 +5,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.EnumMap;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class PacManTest {
     private MemoryHighScoreStore highScoreStore;
+    private MemoryPacManAppearanceStore appearanceStore;
     private PacMan game;
     private KeyListener input;
 
     @BeforeEach
     void setUp() {
         highScoreStore = new MemoryHighScoreStore(300);
-        game = new PacMan(new SoundManager(false), highScoreStore);
+        appearanceStore = new MemoryPacManAppearanceStore(PacManAppearance.CLASSIC_YELLOW);
+        game = new PacMan(new SoundManager(false), highScoreStore, appearanceStore);
         game.gameLoop.stop();
         input = game.getKeyListeners()[0];
     }
@@ -151,6 +156,35 @@ class PacManTest {
     }
 
     @Test
+    void switchesAndPersistsPacManAppearanceWithoutChangingGhosts() {
+        Map<GhostType, Image> ghostImages = new EnumMap<>(GhostType.class);
+        for (GameEntity ghost : game.ghosts) {
+            ghostImages.put(ghost.ghostType, ghost.normalImage);
+        }
+
+        press(KeyEvent.VK_C);
+
+        assertEquals(PacManAppearance.NEON_CYAN, game.pacManAppearance);
+        assertEquals(PacManAppearance.NEON_CYAN, appearanceStore.appearance);
+        assertEquals(1, appearanceStore.saveCount);
+        assertEquals(PacManAppearance.NEON_CYAN.bodyColor().getRGB(), firstOpaqueColor(game.pacman.image));
+        for (GameEntity ghost : game.ghosts) {
+            assertTrue(ghostImages.get(ghost.ghostType) == ghost.normalImage);
+        }
+
+        press(KeyEvent.VK_R);
+        assertEquals(PacManAppearance.NEON_CYAN, game.pacManAppearance);
+        assertEquals(PacManAppearance.NEON_CYAN.bodyColor().getRGB(), firstOpaqueColor(game.pacman.image));
+
+        PacMan laterSession = new PacMan(
+                new SoundManager(false), new MemoryHighScoreStore(0), appearanceStore);
+        laterSession.gameLoop.stop();
+        assertEquals(PacManAppearance.NEON_CYAN, laterSession.pacManAppearance);
+        assertEquals(PacManAppearance.NEON_CYAN.bodyColor().getRGB(),
+                firstOpaqueColor(laterSession.pacman.image));
+    }
+
+    @Test
     void buffersBlockedTurnAndAcceptsValidTurn() throws Exception {
         press(KeyEvent.VK_SPACE);
         press(KeyEvent.VK_DOWN);
@@ -228,6 +262,19 @@ class PacManTest {
         throw new AssertionError("themed wall image has no opaque pixels");
     }
 
+    private int firstOpaqueColor(Image image) {
+        BufferedImage bufferedImage = (BufferedImage) image;
+        for (int y = 0; y < bufferedImage.getHeight(); y += 1) {
+            for (int x = 0; x < bufferedImage.getWidth(); x += 1) {
+                int pixel = bufferedImage.getRGB(x, y);
+                if (((pixel >>> 24) & 0xFF) > 0) {
+                    return pixel;
+                }
+            }
+        }
+        throw new AssertionError("image has no opaque pixels");
+    }
+
     private static final class MemoryHighScoreStore implements HighScoreStore {
         int highScore;
         int saveCount;
@@ -244,6 +291,26 @@ class PacManTest {
         @Override
         public void save(int highScore) {
             this.highScore = highScore;
+            saveCount += 1;
+        }
+    }
+
+    private static final class MemoryPacManAppearanceStore implements PacManAppearanceStore {
+        PacManAppearance appearance;
+        int saveCount;
+
+        MemoryPacManAppearanceStore(PacManAppearance appearance) {
+            this.appearance = appearance;
+        }
+
+        @Override
+        public PacManAppearance load() {
+            return appearance;
+        }
+
+        @Override
+        public void save(PacManAppearance appearance) {
+            this.appearance = appearance;
             saveCount += 1;
         }
     }
