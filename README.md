@@ -35,6 +35,7 @@ The game is being improved incrementally. Each feature is proposed, reviewed, an
 - Three distinct maze stages that cycle as levels advance
 - Automatic classic-blue, violet, and teal visual themes for Stages 1–3
 - Independently selectable Classic Yellow and Neon Cyan Pac-Man appearances
+- Independently selectable Classic and Pastel ghost appearance sets
 
 ## Controls
 
@@ -52,6 +53,7 @@ Additional controls:
 - R: reset the board, score, and lives, then return to the ready screen
 - M: mute or unmute all audio
 - C: switch Pac-Man between Classic Yellow and Neon Cyan
+- G: switch the ghosts between Classic and Pastel appearances
 
 Arrow-key input is captured as soon as the key is pressed. If a requested turn is blocked, Pac-Man keeps moving in the current direction and performs the turn automatically at the next valid opening.
 
@@ -69,9 +71,9 @@ Ghosts alternate between seven-second scatter periods and 20-second chase period
 
 Pac-Man alternates between the directional open-mouth sprite and a closed-mouth frame every 150 milliseconds while moving. The mouth stays open while stationary. During the final two seconds of power mode, frightened ghosts flash every 200 milliseconds as an expiry warning. Animation freezes while the game is paused and does not affect movement speed or collision state.
 
-## Character appearance
+## Character appearances
 
-Press C at any time to switch Pac-Man between Classic Yellow and Neon Cyan. The selected appearance applies immediately to every direction and animation frame and is saved in the current user's Java preferences for the next session. This selection affects only Pac-Man; ghost appearance is controlled separately by a later feature.
+Press C at any time to switch Pac-Man between Classic Yellow and Neon Cyan. Press G separately to switch the ghosts between their Classic colors and a Pastel set. Both selections apply immediately and are saved independently in the current user's Java preferences for the next session. Ghost recoloring preserves their eyes, identities, and frightened facial details. Neither selection changes movement, collision, scoring, or behavior.
 
 ## Bonus items
 
@@ -119,6 +121,8 @@ pacman2/
 |   |-- StageTheme.java # Stage wall and background palettes
 |   |-- PacManAppearance.java # Pac-Man visual styles and recoloring
 |   |-- PacManAppearanceStore.java # Saved Pac-Man appearance
+|   |-- GhostAppearance.java # Ghost visual sets and recoloring
+|   |-- GhostAppearanceStore.java # Saved ghost appearance
 |   |-- HighScoreStore.java # Local high-score persistence
 |   |-- SoundManager.java # Runtime-generated effects, music, and mute state
 |   `-- *.png           # Character, wall, and item artwork
@@ -184,9 +188,9 @@ Features will be proposed, approved, and implemented one at a time. The default 
 16. [x] Multiple stage layouts
 17. [x] Stage visual themes
 18. [x] Pac-Man appearance selector
-19. Ghost appearance selector
+19. [x] Ghost appearance selector
 
-Features 1 through 18 are complete. The separate ghost appearance selector is planned next.
+All 19 roadmap features are complete.
 
 ## Development workflow
 

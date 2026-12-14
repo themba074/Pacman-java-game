@@ -77,6 +77,7 @@ Follow these steps for every feature, bug fix, refactor, or gameplay change:
 - `pacman2/src/GameSession.java`, `MazeMap.java`, `GameEntity.java`, `InputController.java`, and `GameRenderer.java` contain focused state, map, entity, input, and rendering responsibilities.
 - `pacman2/src/StageTheme.java` defines the wall and background palette for each stage.
 - `pacman2/src/PacManAppearance.java` and `PacManAppearanceStore.java` define and persist Pac-Man's selected appearance.
+- `pacman2/src/GhostAppearance.java` and `GhostAppearanceStore.java` define and persist the independently selected ghost appearance set.
 - `pacman2/test/` contains headless JUnit tests for non-visual game rules.
 - `pacman2/src/*.png` contains the game artwork.
 - `pacman2/target/` is generated Maven build output and should not be edited manually.
@@ -140,7 +141,7 @@ Implement the following features in order unless the user explicitly approves a 
 18. **Pac-Man appearance selector — completed**
     - Provide two Pac-Man appearances with an independent selection control.
     - Save the selected appearance between sessions.
-19. **Ghost appearance selector**
+19. **Ghost appearance selector — completed**
     - Provide two ghost appearance sets with a separate selection control.
     - Save the selected appearance between sessions.
 

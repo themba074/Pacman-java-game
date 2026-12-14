@@ -19,6 +19,11 @@ public class PacMan extends JPanel implements ActionListener {
 
     private Image baseWallImage;
     private Image wallImage;
+    private Image baseBlueGhostImage;
+    private Image baseOrangeGhostImage;
+    private Image basePinkGhostImage;
+    private Image baseRedGhostImage;
+    private Image baseScaredGhostImage;
     private Image blueGhostImage;
     private Image orangeGhostImage;
     private Image pinkGhostImage;
@@ -81,28 +86,40 @@ public class PacMan extends JPanel implements ActionListener {
     HighScoreStore highScoreStore;
     PacManAppearanceStore pacManAppearanceStore;
     PacManAppearance pacManAppearance;
+    GhostAppearanceStore ghostAppearanceStore;
+    GhostAppearance ghostAppearance;
     GameRenderer renderer;
 
     PacMan() {
         this(new SoundManager(), new PreferencesHighScoreStore(),
-                new PreferencesPacManAppearanceStore());
+                new PreferencesPacManAppearanceStore(), new PreferencesGhostAppearanceStore());
     }
 
     PacMan(SoundManager soundManager) {
         this(soundManager, new PreferencesHighScoreStore(),
-                new PreferencesPacManAppearanceStore());
+                new PreferencesPacManAppearanceStore(), new PreferencesGhostAppearanceStore());
     }
 
     PacMan(SoundManager soundManager, HighScoreStore highScoreStore) {
-        this(soundManager, highScoreStore, new PreferencesPacManAppearanceStore());
+        this(soundManager, highScoreStore, new PreferencesPacManAppearanceStore(),
+                new PreferencesGhostAppearanceStore());
     }
 
     PacMan(SoundManager soundManager, HighScoreStore highScoreStore,
            PacManAppearanceStore pacManAppearanceStore) {
+        this(soundManager, highScoreStore, pacManAppearanceStore,
+                new PreferencesGhostAppearanceStore());
+    }
+
+    PacMan(SoundManager soundManager, HighScoreStore highScoreStore,
+           PacManAppearanceStore pacManAppearanceStore,
+           GhostAppearanceStore ghostAppearanceStore) {
         this.soundManager = soundManager;
         this.highScoreStore = highScoreStore;
         this.pacManAppearanceStore = pacManAppearanceStore;
+        this.ghostAppearanceStore = ghostAppearanceStore;
         pacManAppearance = loadPacManAppearance();
+        ghostAppearance = loadGhostAppearance();
         session = new GameSession(loadHighScore());
         renderer = new GameRenderer();
         applyLevelDifficulty();
@@ -113,11 +130,12 @@ public class PacMan extends JPanel implements ActionListener {
 
         //load images
         baseWallImage = new ImageIcon(getClass().getResource("./wall.png")).getImage();
-        blueGhostImage = new ImageIcon(getClass().getResource("./blueGhost.png")).getImage();
-        orangeGhostImage = new ImageIcon(getClass().getResource("./orangeGhost.png")).getImage();
-        pinkGhostImage = new ImageIcon(getClass().getResource("./pinkGhost.png")).getImage();
-        redGhostImage = new ImageIcon(getClass().getResource("./redGhost.png")).getImage();
-        scaredGhostImage = new ImageIcon(getClass().getResource("./scaredGhost.png")).getImage();
+        baseBlueGhostImage = new ImageIcon(getClass().getResource("./blueGhost.png")).getImage();
+        baseOrangeGhostImage = new ImageIcon(getClass().getResource("./orangeGhost.png")).getImage();
+        basePinkGhostImage = new ImageIcon(getClass().getResource("./pinkGhost.png")).getImage();
+        baseRedGhostImage = new ImageIcon(getClass().getResource("./redGhost.png")).getImage();
+        baseScaredGhostImage = new ImageIcon(getClass().getResource("./scaredGhost.png")).getImage();
+        applyGhostAppearance();
         powerFoodImage = new ImageIcon(getClass().getResource("./powerFood.png")).getImage();
         cherryImage = new ImageIcon(getClass().getResource("./cherry.png")).getImage();
         cherry2Image = new ImageIcon(getClass().getResource("./cherry2.png")).getImage();
@@ -379,6 +397,50 @@ public class PacMan extends JPanel implements ActionListener {
         if (pacman != null) {
             updatePacmanImage();
         }
+    }
+
+    private GhostAppearance loadGhostAppearance() {
+        try {
+            GhostAppearance savedAppearance = ghostAppearanceStore.load();
+            return savedAppearance == null ? GhostAppearance.CLASSIC : savedAppearance;
+        }
+        catch (RuntimeException exception) {
+            return GhostAppearance.CLASSIC;
+        }
+    }
+
+    private void toggleGhostAppearance() {
+        ghostAppearance = ghostAppearance.next();
+        try {
+            ghostAppearanceStore.save(ghostAppearance);
+        }
+        catch (RuntimeException exception) {
+            // Keep the selected appearance for this session if persistence fails.
+        }
+        applyGhostAppearance();
+    }
+
+    private void applyGhostAppearance() {
+        blueGhostImage = ghostAppearance.normalImage(baseBlueGhostImage, GhostType.BLUE);
+        orangeGhostImage = ghostAppearance.normalImage(baseOrangeGhostImage, GhostType.ORANGE);
+        pinkGhostImage = ghostAppearance.normalImage(basePinkGhostImage, GhostType.PINK);
+        redGhostImage = ghostAppearance.normalImage(baseRedGhostImage, GhostType.RED);
+        scaredGhostImage = ghostAppearance.frightenedImage(baseScaredGhostImage);
+
+        if (ghosts != null) {
+            for (GameEntity ghost : ghosts) {
+                ghost.normalImage = normalGhostImage(ghost.ghostType);
+                ghost.image = ghost.frightened && frightenedGhostsShowScared ?
+                        scaredGhostImage : ghost.normalImage;
+            }
+        }
+    }
+
+    private Image normalGhostImage(GhostType ghostType) {
+        if (ghostType == GhostType.BLUE) return blueGhostImage;
+        if (ghostType == GhostType.ORANGE) return orangeGhostImage;
+        if (ghostType == GhostType.PINK) return pinkGhostImage;
+        return redGhostImage;
     }
 
     private void updateBonusItemTimer() {
@@ -808,6 +870,11 @@ public class PacMan extends JPanel implements ActionListener {
     }
 
     private void handleInput(InputController.Command command) {
+        if (command == InputController.Command.TOGGLE_GHOST_APPEARANCE) {
+            toggleGhostAppearance();
+            return;
+        }
+
         if (command == InputController.Command.TOGGLE_PACMAN_APPEARANCE) {
             togglePacManAppearance();
             return;
