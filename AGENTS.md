@@ -75,6 +75,7 @@ Follow these steps for every feature, bug fix, refactor, or gameplay change:
 - `pacman2/src/Main.java` creates the Swing window and starts the game.
 - `pacman2/src/PacMan.java` coordinates gameplay and the Swing game loop.
 - `pacman2/src/GameSession.java`, `MazeMap.java`, `GameEntity.java`, `InputController.java`, and `GameRenderer.java` contain focused state, map, entity, input, and rendering responsibilities.
+- `pacman2/src/StageTheme.java` defines the wall and background palette for each stage.
 - `pacman2/test/` contains headless JUnit tests for non-visual game rules.
 - `pacman2/src/*.png` contains the game artwork.
 - `pacman2/target/` is generated Maven build output and should not be edited manually.
@@ -132,6 +133,15 @@ Implement the following features in order unless the user explicitly approves a 
 16. **Multiple stage layouts — completed**
     - Add three connected maze designs that cycle as levels advance.
     - Display the current stage and preserve existing progression rules.
+17. **Stage visual themes — completed**
+    - Give each stage a distinct wall and background palette.
+    - Preserve the existing wall silhouette and all gameplay geometry.
+18. **Pac-Man appearance selector**
+    - Provide two Pac-Man appearances with an independent selection control.
+    - Save the selected appearance between sessions.
+19. **Ghost appearance selector**
+    - Provide two ghost appearance sets with a separate selection control.
+    - Save the selected appearance between sessions.
 
 When one item is complete, mark it complete in this roadmap and in `README.md`, then propose the next incomplete item. Do not start the next item automatically.
 

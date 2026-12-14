@@ -33,6 +33,7 @@ The game is being improved incrementally. Each feature is proposed, reviewed, an
 - Focused classes for session state, maze data, entities, input, and rendering
 - A headless JUnit test suite for core non-visual gameplay rules
 - Three distinct maze stages that cycle as levels advance
+- Automatic classic-blue, violet, and teal visual themes for Stages 1–3
 
 ## Controls
 
@@ -80,6 +81,10 @@ Clearing every regular and power pellet advances to the next level while preserv
 
 Each new level shortens power mode and scatter mode by 500 milliseconds, down to a three-second minimum, and extends chase mode by one second, up to a 30-second maximum. Movement speed remains unchanged to preserve tile alignment. Pressing R starts a new run at Level 1 and Stage 1.
 
+## Stage themes
+
+Each maze has its own visual palette. Stage 1 uses the original blue walls on black, Stage 2 uses violet walls on a dark violet background, and Stage 3 uses teal walls on a dark teal background. Themes follow the same three-stage cycle as the maze layouts and do not change collision boundaries or gameplay.
+
 ## High score
 
 The HUD displays the highest score achieved. The record is saved in the current user's Java preferences and loaded the next time the game starts. Pressing R resets the current run but does not erase the high score. If local preference storage is unavailable, the game remains playable and keeps the record for the current session.
@@ -105,6 +110,7 @@ pacman2/
 |   |-- GameSession.java # Score, lives, level, and play state
 |   |-- InputController.java # Keyboard-to-command mapping
 |   |-- MazeMap.java    # Maze layout and board dimensions
+|   |-- StageTheme.java # Stage wall and background palettes
 |   |-- HighScoreStore.java # Local high-score persistence
 |   |-- SoundManager.java # Runtime-generated effects, music, and mute state
 |   `-- *.png           # Character, wall, and item artwork
@@ -168,8 +174,9 @@ Features will be proposed, approved, and implemented one at a time. The default 
 14. [x] Code structure refactor
 15. [x] Automated tests
 16. [x] Multiple stage layouts
+17. [x] Stage visual themes
 
-All 16 roadmap features are complete.
+Features 1 through 17 are complete. Separate Pac-Man and ghost appearance selectors are planned next.
 
 ## Development workflow
 

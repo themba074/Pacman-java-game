@@ -17,6 +17,7 @@ public class PacMan extends JPanel implements ActionListener {
     private final int boardHeight = MazeMap.BOARD_HEIGHT;
     private final int tunnelRow = MazeMap.TUNNEL_ROW;
 
+    private Image baseWallImage;
     private Image wallImage;
     private Image blueGhostImage;
     private Image orangeGhostImage;
@@ -96,7 +97,7 @@ public class PacMan extends JPanel implements ActionListener {
         setFocusable(true);
 
         //load images
-        wallImage = new ImageIcon(getClass().getResource("./wall.png")).getImage();
+        baseWallImage = new ImageIcon(getClass().getResource("./wall.png")).getImage();
         blueGhostImage = new ImageIcon(getClass().getResource("./blueGhost.png")).getImage();
         orangeGhostImage = new ImageIcon(getClass().getResource("./orangeGhost.png")).getImage();
         pinkGhostImage = new ImageIcon(getClass().getResource("./pinkGhost.png")).getImage();
@@ -133,6 +134,7 @@ public class PacMan extends JPanel implements ActionListener {
     }
 
     public void loadMap() {
+        applyStageTheme();
         walls = new HashSet<GameEntity>();
         foods = new HashSet<GameEntity>();
         powerPellets = new HashSet<GameEntity>();
@@ -187,6 +189,12 @@ public class PacMan extends JPanel implements ActionListener {
                 }
             }
         }
+    }
+
+    private void applyStageTheme() {
+        StageTheme theme = StageTheme.forLevel(session.level);
+        wallImage = theme.tintWall(baseWallImage);
+        setBackground(theme.backgroundColor());
     }
 
     public void paintComponent(Graphics g) {
